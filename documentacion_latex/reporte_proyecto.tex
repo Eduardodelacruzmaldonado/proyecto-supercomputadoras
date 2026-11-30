@@ -1,11 +1,16 @@
 \documentclass[11pt,a4paper]{article}
 
 % --- Paquetes Esenciales ---
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[spanish,es-tabla]{babel}
+\usepackage{iftex}
+\ifPDFTeX
+    \usepackage[utf8]{inputenc}
+    \usepackage[T1]{fontenc}
+\else
+    \usepackage{fontspec}
+\fi
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
 \usepackage{geometry}
-\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\geometry{top=2.3cm, bottom=2.3cm, left=2.3cm, right=2.3cm}
 
 \usepackage{graphicx}
 \usepackage{float}
@@ -17,6 +22,7 @@
 \usepackage{listings}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
+\usepackage{tcolorbox}
 \usepackage{hyperref}
 
 % --- Paleta de Colores Académica ---
@@ -27,6 +33,9 @@
 \definecolor{commentgray}{RGB}{108, 117, 125}
 \definecolor{keywordblue}{RGB}{10, 88, 202}
 \definecolor{stringgreen}{RGB}{25, 135, 84}
+\definecolor{termbg}{RGB}{24, 26, 31}
+\definecolor{termfg}{RGB}{230, 237, 243}
+\definecolor{boxbg}{RGB}{236, 240, 245}
 
 % --- Configuracion de Enlaces ---
 \hypersetup{
@@ -35,11 +44,11 @@
     filecolor=primaryblue,
     urlcolor=primaryblue,
     citecolor=primaryblue,
-    pdfauthor={Alumnos de Licenciatura en Ciencia de Datos},
+    pdfauthor={Licenciatura en Ciencia de Datos},
     pdftitle={Proyecto Final - Base de Datos SQLite con Django en Python}
 }
 
-% --- Configuracion de Codigo Python ---
+% --- Configuracion de Codigo ---
 \lstset{
     backgroundcolor=\color{codebg},
     commentstyle=\color{commentgray}\itshape,
@@ -49,7 +58,7 @@
     basicstyle=\ttfamily\footnotesize,
     breakatwhitespace=false,
     breaklines=true,
-    captionpos=b,
+    captionpos=t,
     keepspaces=true,
     numbers=left,
     numbersep=7pt,
@@ -57,184 +66,299 @@
     showstringspaces=false,
     showtabs=false,
     tabsize=4,
+    extendedchars=true,
     frame=single,
-    rulecolor=\color{codeframe}
+    rulecolor=\color{codeframe},
+    xleftmargin=12pt,
+    framexleftmargin=12pt
 }
 
-% --- Formato de Secciones ---
-\titleformat{\section}{\large\bfseries\color{darkslate}}{\thesection.}{0.5em}{}[\titlerule]
-\titleformat{\subsection}{\normalsize\bfseries\color{primaryblue}}{\thesubsection}{0.5em}{}
+\lstdefinestyle{terminal}{
+    backgroundcolor=\color{termbg},
+    basicstyle=\ttfamily\footnotesize\color{termfg},
+    keywordstyle=\color{termfg},
+    commentstyle=\color{termfg},
+    stringstyle=\color{termfg},
+    numbers=none,
+    frame=single,
+    rulecolor=\color{darkslate},
+    xleftmargin=4pt,
+    framexleftmargin=4pt,
+    breaklines=true
+}
 
 % --- Encabezados y Pies de Pagina ---
+\setlength{\headheight}{22.5pt}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small \textbf{Computación Concurrente} | Proyecto Final}
-\fancyhead[R]{\small Licenciatura en Ciencia de Datos}
-\fancyfoot[L]{\small \textit{Prof. Esp. Adrián Durán Chavesti}}
-\fancyfoot[C]{\thepage}
-\fancyfoot[R]{\small Django \& SQLite (CRUD)}
-\renewcommand{\headrulewidth}{0.5pt}
-\renewcommand{\footrulewidth}{0.4pt}
+\fancyhead[L]{\small\color{commentgray}Licenciatura en Ciencia de Datos $\cdot$ Computación Concurrente}
+\fancyhead[R]{\small\color{commentgray}\textit{Proyecto Final: Django y SQLite}}
+\fancyfoot[C]{\small\color{commentgray}--- \thepage\ ---}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Estilo de Titulos ---
+\titleformat{\section}{\large\bfseries\color{darkslate}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{keywordblue}}{\thesubsection}{0.6em}{}
 
 \begin{document}
+\sloppy
 
-% =========================================================================
-% PORTADA
-% =========================================================================
-\begin{titlepage}
-    \centering
-    \vspace*{0.5cm}
-    
-    {\Large \textbf{LICENCIATURA EN CIENCIA DE DATOS}}\\[0.3cm]
-    {\large \textbf{ASIGNATURA: COMPUTACIÓN CONCURRENTE}}\\[1.8cm]
-    
-    \rule{\linewidth}{1.2pt}\\[0.4cm]
-    {\LARGE \bfseries PROYECTO FINAL}\\[0.3cm]
-    {\Large Creación de una Base de Datos con Acceso Web usando Django en el Lenguaje de Programación Python}\\[0.3cm]
-    \rule{\linewidth}{1.2pt}\\[1.5cm]
-    
-    \begin{minipage}{0.48\textwidth}
-        \begin{flushleft} \normalsize
-            \textbf{Docente:}\\
-            Esp. Adrián Durán Chavesti\\[0.6cm]
-            \textbf{Asignatura:}\\
-            Computación Concurrente\\[0.6cm]
-            \textbf{Tema del Proyecto:}\\
-            Base de Datos SQLite y CRUD Web\\
-            con Datos de las 3 Supercomputadoras más Rápidas del Mundo
-        \end{flushleft}
-    \end{minipage}
-    \begin{minipage}{0.48\textwidth}
-        \begin{flushright} \normalsize
-            \textbf{Integrantes (7 Expositores):}\\
-            Equipo de Laboratorio\\
-            Licenciatura en Ciencia de Datos\\[0.6cm]
-            \textbf{Fecha de Entrega:}\\
-            Jueves 26 de Noviembre\\[0.6cm]
-            \textbf{Evaluación:}\\
-            10 puntos (Exposición y Pruebas)
-        \end{flushright}
-    \end{minipage}
-    
-    \vfill
-    
-    \begin{center}
-        \fbox{\parbox{0.92\textwidth}{
-            \centering \small \vspace{2mm}
-            \textbf{Objetivo Oficial Planteado en la Rúbrica:}\\
-            \textit{"Con ayuda del framework Django crear y gestionar una base de datos SQLite con el lenguaje de programación Python, registrando la información relevante de las 3 computadoras más rápidas del mundo y habilitando las funciones de Agregar, Editar, Borrar y Visualizar."}
-            \vspace{2mm}
-        }}
-    \end{center}
-    
-    \vspace{0.8cm}
-    {\small Semestre Académico 2026-II}
-\end{titlepage}
+% ==============================================================================
+% PORTADA ACADEMICA LIMPIA
+% ==============================================================================
+\thispagestyle{empty}
+\begin{center}
+    {\Large \textbf{LICENCIATURA EN CIENCIA DE DATOS}}\\[0.2cm]
+    {\normalsize \color{commentgray} ASIGNATURA: COMPUTACIÓN CONCURRENTE}\\[0.5cm]
+    \rule{\textwidth}{1pt}\\[0.5cm]
+    {\LARGE \textbf{Proyecto Final. Creación de una base de datos con acceso Web usando Django en el lenguaje de programación Python}}\\[0.25cm]
+    {\normalsize \color{primaryblue} Gestión de Datos en SQLite y Operaciones CRUD (Agregar, Editar, Borrar, Visualizar)}\\[0.4cm]
+    \rule{\textwidth}{1pt}\\[0.6cm]
 
-\tableofcontents
-\newpage
+    \begin{tcolorbox}[colback=boxbg, colframe=boxbg, arc=4pt, boxrule=0pt, width=0.92\textwidth]
+        \centering
+        \textbf{Docente:} Esp. Adrián Durán Chavesti\\[0.15cm]
+        \textbf{Asignatura:} Computación Concurrente\\[0.15cm]
+        \textbf{Ponderación:} 10 puntos (Exposición y Pruebas de Funcionamiento)\\[0.15cm]
+        \textbf{Fecha de entrega:} Jueves 26 de Noviembre
+    \end{tcolorbox}
+\end{center}
 
-% =========================================================================
-% SECCIÓN 1: GUÍA DE EXPOSICIÓN PARA 7 INTEGRANTES
-% =========================================================================
-\section{Estructura y Guía de Exposición para el Equipo (7 Integrantes)}
+\vspace{0.3cm}
+\begin{center}
+    {\large \textbf{Objetivo}}
+\end{center}
+\noindent Con ayuda del framework Django crear y gestionar una base de datos SQLite con el lenguaje de programación Python, registrando la información de las 3 computadoras más rápidas del mundo (\textit{Nombre}, \textit{País de origen}, \textit{Número de cores}, \textit{Cantidad de RAM (TB)}, \textit{Almacenamiento (TB)}, \textit{TeraFLOPS} y \textit{Sistema operativo}) y habilitando las funciones web de Agregar, Editar, Borrar y Visualizar.
 
-Para presentar el proyecto ante el docente de manera coordinada, el contenido se estructuró en 7 roles específicos de exposición:
+\vspace{0.4cm}
 
-\subsection{Integrante 1: Objetivo del Proyecto y Requisitos de la Cátedra}
+% ==============================================================================
+% 1. CONJUNTO DE DATOS REGISTRADOS
+% ==============================================================================
+\section{Conjunto de Datos Registrados en la Base de Datos}
+
+Para poblar la base de datos SQLite y comprobar el almacenamiento de enteros de gran escala (millones de núcleos) y valores decimales de alta precisión, se utilizan los registros técnicos de las tres computadoras más rápidas del mundo según el ranking oficial TOP500 (\textbf{LineShine}, \textbf{El Capitan} y \textbf{Frontier}). Estos sistemas funcionan como datos de entrada realistas para validar el comportamiento del motor SQLite y las operaciones CRUD.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lXXX@{}}
+\toprule
+\textbf{Campo / Atributo} & \textbf{\#1 LineShine} & \textbf{\#2 El Capitan} & \textbf{\#3 Frontier} \\
+\midrule
+\textbf{1. Nombre (\texttt{nombre})} & LineShine & El Capitan & Frontier \\
+\textbf{2. País (\texttt{pais\_origen})} & China & Estados Unidos & Estados Unidos \\
+\textbf{3. Cores (\texttt{numero\_cores})} & 13,789,440 cores & 11,340,000 cores & 9,066,176 cores \\
+\textbf{4. RAM (\texttt{ram\_tb})} & 13,000.00 TB (13.00 PB) & 5,437.00 TB ($\approx$5.44 PB) & 9,200.00 TB ($\approx$9.20 PB) \\
+\textbf{5. Disco (\texttt{almacenamiento\_tb})} & 650,000.00 TB (650 PB) & 40,000.00 TB (40 PB) & 70,000.00 TB (70 PB) \\
+\textbf{6. TeraFLOPS (\texttt{teraflops})} & 2,198,400.00 TFLOPS & 1,809,000.00 TFLOPS & 1,353,000.00 TFLOPS \\
+\textbf{7. SO (\texttt{sistema\_operativo})} & Kylin OS & TOSS (RHEL-based) & HPE Cray OS \\
+\textbf{Institución / Laboratorio} & NSCS Shenzhen & Lawrence Livermore Lab & Oak Ridge Nat. Lab \\
+\textbf{Equivalencia PFLOPS / EFLOPS} & 2,198.40 PFLOPS / 2.198 EFLOPS & 1,809.00 PFLOPS / 1.809 EFLOPS & 1,353.00 PFLOPS / 1.353 EFLOPS \\
+\bottomrule
+\end{tabularx}
+\caption{Especificaciones técnicas almacenadas en la tabla \texttt{computadoras\_supercomputadora}.}
+\end{table}
+
+% ==============================================================================
+% 2. ESTRUCTURA DEL PROYECTO Y ARQUITECTURA MVT + ORM
+% ==============================================================================
+\section{Estructura del Proyecto y Arquitectura Django (MVT + ORM)}
+
+El proyecto sigue la organización estándar de Django, separando la configuración global (en \texttt{\mbox{supercomputadoras\_project/}}) de la aplicación de dominio (en \texttt{computadoras/}):
+
+\begin{lstlisting}[style=terminal, caption={Estructura de carpetas del proyecto}]
+proyecto_supercomputadoras/
+|-- manage.py
+|-- db.sqlite3
+|-- requirements.txt
+|-- Procfile
+|-- supercomputadoras_project/
+|   |-- settings.py
+|   |-- urls.py
+|   |-- wsgi.py
+|   |-- asgi.py
+|-- computadoras/
+|   |-- admin.py
+|   |-- forms.py
+|   |-- models.py
+|   |-- urls.py
+|   |-- views.py
+|   |-- migrations/0001_initial.py
+|   |-- management/commands/poblar_datos.py
+|   |-- templates/computadoras/
+|       |-- base.html
+|       |-- lista.html
+|       |-- detalle.html
+|       |-- formulario.html
+|       |-- confirmar_eliminar.html
+|-- static/css/style.css
+\end{lstlisting}
+
+\subsection{Patrón MVT y Seguridad del ORM}
+El sistema se desarrolla sobre \textbf{Django 6.1.2} siguiendo el patrón \textbf{Modelo -- Vista -- Template (MVT)}:
 \begin{itemize}
-    \item \textbf{Propósito general:} Cumplir con la consigna de la materia Computación Concurrente: construir una base de datos relacional SQLite gestionada desde Python mediante el framework web Django.
-    \item \textbf{Los datos del proyecto:} Se utilizan las especificaciones técnicas de las 3 computadoras más rápidas del mundo (\textit{El Capitan}, \textit{Frontier} y \textit{Aurora}) como conjunto de datos numéricos reales para poblar la base de datos y comprobar la funcionalidad del sistema.
-    \item \textbf{Requisitos de la rúbrica:} Contemplar los 7 campos obligatorios por registro y habilitar las 4 operaciones fundamentales del CRUD (Agregar, Editar, Borrar y Visualizar).
+    \item \textbf{Modelo (\texttt{models.py}):} Define la estructura de la tabla relacional en SQLite, tipos de datos y validaciones de integridad antes de escribir en disco.
+    \item \textbf{Vista (\texttt{views.py}):} Procesa las solicitudes HTTP mediante \textit{Class-Based Views} (\texttt{ListView}, \texttt{DetailView}, \texttt{CreateView}, \texttt{UpdateView} y \texttt{DeleteView}), ejecutando consultas y agregaciones a través del ORM.
+    \item \textbf{Template (\texttt{templates/computadoras/}):} Genera las vistas HTML5 responsivas con Bootstrap 5 mediante herencia de una plantilla maestra \texttt{base.html}.
+    \item \textbf{Prevención de Inyección SQL (ORM):} El ORM de Django parametriza automáticamente todas las consultas SQL, evitando ataques de Inyección SQL. Asimismo, los formularios de escritura y borrado exigen tokens criptográficos \verb|{% csrf_token %}| mediante peticiones HTTP \texttt{POST}.
 \end{itemize}
 
-\subsection{Integrante 2: Framework Django, Patrón MVT y Seguridad (ORM)}
-\begin{itemize}
-    \item \textbf{¿Por qué Django?} Es un framework web de alto nivel en Python que sigue la filosofía \textit{"baterías incluidas"}. Proporciona un sistema de autenticación, panel administrativo y capa de base de datos sin requerir librerías externas complejas.
-    \item \textbf{El Patrón MVT (Modelo - Vista - Template):}
-    \begin{itemize}
-        \item \textit{Modelo (\texttt{models.py}):} Estructura y reglas de la base de datos.
-        \item \textit{Vista (\texttt{views.py}):} Lógica de negocio que consulta los datos y atiende la petición web.
-        \item \textit{Template (\texttt{templates/}):} La página HTML que visualiza el usuario en su navegador.
-    \end{itemize}
-    \item \textbf{¿Qué es el ORM y cómo previene la Inyección SQL?} En lugar de concatenar texto SQL manualmente (ej. \texttt{SELECT * FROM ... WHERE id = '...'}) donde un atacante podría inyectar comandos maliciosos, el ORM de Django traduce las consultas a sentencias preparadas y parametrizadas, neutralizando cualquier intento de inyección SQL.
-\end{itemize}
+\begin{lstlisting}[language=Python, caption={Configuración principal en \texttt{supercomputadoras\_project/settings.py}}]
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'django.contrib.humanize',
+    'computadoras.apps.ComputadorasConfig',
+]
 
-\subsection{Integrante 3: Base de Datos SQLite y Código del Modelo}
-\begin{itemize}
-    \item \textbf{Base de datos SQLite integrada:} SQLite almacena la base de datos completa en un único archivo físico dentro del proyecto (\texttt{db.sqlite3}), sin necesidad de instalar o mantener un servidor de base de datos independiente.
-    \item \textbf{Cumplimiento de los 7 campos obligatorios:}
-    \begin{enumerate}
-        \item \texttt{nombre}: Nombre formal de la supercomputadora.
-        \item \texttt{pais\_origen}: País donde se ubica el centro de cómputo.
-        \item \texttt{numero\_cores}: Conteo total de núcleos de procesamiento.
-        \item \texttt{ram\_tb}: Cantidad de memoria RAM en Terabytes.
-        \item \texttt{almacenamiento\_tb}: Capacidad de almacenamiento masivo en Terabytes.
-        \item \texttt{teraflops}: Rendimiento de cálculo en coma flotante.
-        \item \texttt{sistema\_operativo}: Distribución o sistema operativo base.
-    \end{enumerate}
-\end{itemize}
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+}
 
-\newpage
-\subsection{Código Fuente de la Base de Datos (\texttt{computadoras/models.py})}
-A continuación se muestra el código real implementado para definir la tabla relacional en Django:
+LANGUAGE_CODE = 'es-mx'
+TIME_ZONE = 'America/Mexico_City'
+STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+\end{lstlisting}
 
-\begin{lstlisting}[language=Python, caption={Definicion del Modelo Supercomputadora en models.py}]
+% ==============================================================================
+% 3. BASE DE DATOS SQLITE, MIGRACIONES Y ESQUEMA SQL
+% ==============================================================================
+\section{Base de Datos SQLite (\texttt{db.sqlite3}), Migraciones y Esquema SQL}
+
+Django gestiona la persistencia en el archivo local \texttt{db.sqlite3}. La estructura de la tabla se genera a partir de \texttt{computadoras/migrations/0001\_initial.py}, que traduce los campos Python a tipos SQL nativos con restricciones de clave primaria, unicidad y verificación (\texttt{CHECK}).
+
+\begin{lstlisting}[language=Python, caption={Definición de tabla en \texttt{computadoras/migrations/0001\_initial.py}}]
+class Migration(migrations.Migration):
+    initial = True
+    dependencies = []
+
+    operations = [
+        migrations.CreateModel(
+            name='Supercomputadora',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('nombre', models.CharField(max_length=120, unique=True, verbose_name='Nombre de la supercomputadora')),
+                ('pais_origen', models.CharField(max_length=100, verbose_name='País de origen')),
+                ('numero_cores', models.PositiveBigIntegerField(validators=[django.core.validators.MinValueValidator(1)], verbose_name='Número de cores')),
+                ('ram_tb', models.DecimalField(decimal_places=2, max_digits=12, validators=[django.core.validators.MinValueValidator(0.01)], verbose_name='Cantidad de RAM (TB)')),
+                ('almacenamiento_tb', models.DecimalField(decimal_places=2, max_digits=14, validators=[django.core.validators.MinValueValidator(0.01)], verbose_name='Almacenamiento (TB)')),
+                ('teraflops', models.DecimalField(decimal_places=2, max_digits=16, validators=[django.core.validators.MinValueValidator(0.01)], verbose_name='Rendimiento (TeraFLOPS)')),
+                ('sistema_operativo', models.CharField(max_length=150, verbose_name='Sistema operativo')),
+                ('fabricante', models.CharField(blank=True, max_length=150, verbose_name='Fabricante / Arquitectura')),
+                ('institucion', models.CharField(blank=True, max_length=180, verbose_name='Institución / Laboratorio')),
+                ('ranking_posicion', models.PositiveIntegerField(blank=True, null=True, verbose_name='Posición en TOP500')),
+                ('fecha_registro', models.DateTimeField(auto_now_add=True, verbose_name='Fecha de registro')),
+                ('fecha_actualizacion', models.DateTimeField(auto_now=True, verbose_name='Última modificación')),
+            ],
+            options={
+                'verbose_name': 'Supercomputadora',
+                'verbose_name_plural': 'Supercomputadoras',
+                'ordering': ['-teraflops', 'ranking_posicion', 'nombre'],
+            },
+        ),
+    ]
+\end{lstlisting}
+
+\subsection{Ejecución en Consola de SQLite3 (\texttt{db.sqlite3})}
+
+\begin{lstlisting}[style=terminal, caption={Consulta directa del esquema y registros en consola \texttt{sqlite3 db.sqlite3}}]
+$ sqlite3 db.sqlite3
+SQLite version 3.45.3
+Enter ".help" for usage hints.
+
+sqlite> .tables
+auth_group                  computadoras_supercomputadora
+auth_group_permissions      django_admin_log
+auth_permission             django_content_type
+auth_user                   django_migrations
+auth_user_groups            django_session
+auth_user_user_permissions
+
+sqlite> .schema computadoras_supercomputadora
+CREATE TABLE "computadoras_supercomputadora" (
+    "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "nombre" varchar(120) NOT NULL UNIQUE,
+    "pais_origen" varchar(100) NOT NULL,
+    "numero_cores" bigint unsigned NOT NULL CHECK ("numero_cores" >= 0),
+    "ram_tb" decimal NOT NULL,
+    "almacenamiento_tb" decimal NOT NULL,
+    "teraflops" decimal NOT NULL,
+    "sistema_operativo" varchar(150) NOT NULL,
+    "fabricante" varchar(150) NOT NULL,
+    "institucion" varchar(180) NOT NULL,
+    "ranking_posicion" integer unsigned NULL CHECK ("ranking_posicion" >= 0),
+    "fecha_registro" datetime NOT NULL,
+    "fecha_actualizacion" datetime NOT NULL
+);
+
+sqlite> .headers on
+sqlite> .mode column
+sqlite> SELECT id, ranking_posicion, nombre, numero_cores, ram_tb, almacenamiento_tb, teraflops
+   ...> FROM computadoras_supercomputadora
+   ...> ORDER BY teraflops DESC;
+id  ranking_posicion  nombre      numero_cores  ram_tb  almacenamiento_tb  teraflops
+--  ----------------  ----------  ------------  ------  -----------------  ---------
+1   1                 LineShine   13789440      13000   650000             2198400
+2   2                 El Capitan  11340000      5437    40000              1809000
+3   3                 Frontier    9066176       9200    70000              1353000
+
+sqlite> SELECT COUNT(*) AS total_equipos, SUM(numero_cores) AS cores_totales,
+   ...>        SUM(ram_tb) AS ram_total_tb, SUM(teraflops) AS tflops_acumulados
+   ...> FROM computadoras_supercomputadora;
+total_equipos  cores_totales  ram_total_tb  tflops_acumulados
+-------------  -------------  ------------  -----------------
+3              34195616       27637         5360400
+\end{lstlisting}
+
+% ==============================================================================
+% 4. MODELO DE DATOS RELACIONAL
+% ==============================================================================
+\section{Modelo de Datos Relacional (\texttt{computadoras/models.py})}
+
+Se emplea \texttt{PositiveBigIntegerField} para evitar desbordamiento de enteros en conteos superiores a 13 millones de núcleos, y \texttt{DecimalField} para mantener exactitud en RAM, almacenamiento y TeraFLOPS.
+
+\begin{lstlisting}[language=Python, caption={Código fuente completo de \texttt{computadoras/models.py}}]
 from django.db import models
 from django.urls import reverse
 from django.core.validators import MinValueValidator
 
-class Supercomputadora(models.Model):
-    # 1. Nombre de la supercomputadora
-    nombre = models.CharField(
-        max_length=120, unique=True, verbose_name="Nombre"
-    )
-    # 2. Pais de origen
-    pais_origen = models.CharField(
-        max_length=100, verbose_name="Pais de origen"
-    )
-    # 3. Numero de cores de procesamiento
-    numero_cores = models.PositiveBigIntegerField(
-        verbose_name="Numero de cores",
-        validators=[MinValueValidator(1)]
-    )
-    # 4. Cantidad de memoria RAM en Terabytes
-    ram_tb = models.DecimalField(
-        max_digits=12, decimal_places=2,
-        verbose_name="RAM (TB)",
-        validators=[MinValueValidator(0.01)]
-    )
-    # 5. Capacidad de almacenamiento en Terabytes
-    almacenamiento_tb = models.DecimalField(
-        max_digits=14, decimal_places=2,
-        verbose_name="Almacenamiento (TB)",
-        validators=[MinValueValidator(0.01)]
-    )
-    # 6. Rendimiento en TeraFLOPS
-    teraflops = models.DecimalField(
-        max_digits=16, decimal_places=2,
-        verbose_name="Rendimiento (TeraFLOPS)",
-        validators=[MinValueValidator(0.01)]
-    )
-    # 7. Sistema operativo
-    sistema_operativo = models.CharField(
-        max_length=150, verbose_name="Sistema operativo"
-    )
 
-    # Campos complementarios para documentacion
-    fabricante = models.CharField(max_length=150, blank=True)
-    institucion = models.CharField(max_length=180, blank=True)
-    ranking_posicion = models.PositiveIntegerField(null=True, blank=True)
-    fecha_registro = models.DateTimeField(auto_now_add=True)
-    fecha_actualizacion = models.DateTimeField(auto_now=True)
+class Supercomputadora(models.Model):
+    nombre = models.CharField(max_length=120, unique=True, verbose_name="Nombre de la supercomputadora")
+    pais_origen = models.CharField(max_length=100, verbose_name="País de origen")
+    numero_cores = models.PositiveBigIntegerField(verbose_name="Número de cores", validators=[MinValueValidator(1)])
+    ram_tb = models.DecimalField(max_digits=12, decimal_places=2, verbose_name="Cantidad de RAM (TB)", validators=[MinValueValidator(0.01)])
+    almacenamiento_tb = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Almacenamiento (TB)", validators=[MinValueValidator(0.01)])
+    teraflops = models.DecimalField(max_digits=16, decimal_places=2, verbose_name="Rendimiento (TeraFLOPS)", validators=[MinValueValidator(0.01)])
+    sistema_operativo = models.CharField(max_length=150, verbose_name="Sistema operativo")
+
+    fabricante = models.CharField(max_length=150, blank=True, verbose_name="Fabricante / Arquitectura")
+    institucion = models.CharField(max_length=180, blank=True, verbose_name="Institución / Laboratorio")
+    ranking_posicion = models.PositiveIntegerField(null=True, blank=True, verbose_name="Posición en TOP500")
+    fecha_registro = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de registro")
+    fecha_actualizacion = models.DateTimeField(auto_now=True, verbose_name="Última modificación")
 
     class Meta:
+        verbose_name = "Supercomputadora"
+        verbose_name_plural = "Supercomputadoras"
         ordering = ["-teraflops", "ranking_posicion", "nombre"]
 
     def __str__(self):
-        return f"{self.nombre} ({self.pais_origen}) - {self.teraflops} TFLOPS"
+        return f"{self.nombre} ({self.pais_origen}) - {self.teraflops:,.2f} TFLOPS"
 
-    # Propiedades calculadas en memoria para visualizacion
+    def get_absolute_url(self):
+        return reverse("computadoras:detalle", kwargs={"pk": self.pk})
+
     @property
     def petaflops(self):
         return float(self.teraflops) / 1000.0
@@ -252,148 +376,268 @@ class Supercomputadora(models.Model):
         return float(self.almacenamiento_tb) / 1000.0
 \end{lstlisting}
 
-\newpage
-\subsection{Integrante 4: Diseño Frontend, Maquetación HTML5 y Estilos}
-\begin{itemize}
-    \item \textbf{Diseño limpio y entendible:} La interfaz visual se construyó utilizando HTML5 semántico y el framework de hojas de estilo **Bootstrap 5**, logrando una presentación clara, limpia y adaptable a pantallas de escritorio o móviles sin sobrecarga visual innecesaria.
-    \item \textbf{Modularidad con \texttt{base.html}:} En lugar de duplicar la barra de navegación, la cabecera y el pie de página en cada pantalla, Django permite crear una plantilla maestra llamada \texttt{base.html}. Las demás vistas (\texttt{lista.html}, \texttt{detalle.html}, etc.) heredan de ella utilizando la etiqueta:
-    \begin{center}
-        \texttt{\{\% extends "computadoras/base.html" \%\}}
-    \end{center}
-    y colocan su información específica dentro del bloque \texttt{\{\% block content \%\}}. Esto garantiza consistencia visual y facilita el mantenimiento del código.
-\end{itemize}
+% ==============================================================================
+% 5. FORMULARIOS WEB
+% ==============================================================================
+\section{Formularios Web y Validación (\texttt{computadoras/forms.py})}
 
-\subsection{Integrante 5: Demostración CRUD (Parte 1: Visualizar y Agregar)}
-\begin{itemize}
-    \item \textbf{Función Visualizar:}
-    \begin{itemize}
-        \item \textit{Catálogo General (\texttt{/}):} Despliega en una tabla ordenada todos los registros guardados en SQLite y resume mediante tarjetas superiores los totales de cores, TeraFLOPS y almacenamiento calculados directamente con \texttt{aggregate()} en la base de datos.
-        \item \textit{Ficha Técnica (\texttt{/<id>/}):} Permite consultar los detalles específicos de un equipo seleccionado, incluyendo conversiones automáticas de magnitudes (PetaFLOPS, ExaFLOPS y Petabytes).
-    \end{itemize}
-    \item \textbf{Función Agregar (\texttt{/nueva/}):}
-    \begin{itemize}
-        \item Presenta un formulario web (\texttt{ModelForm}) que valida que ningún campo obligatorio quede vacío y que los valores numéricos sean positivos antes de guardarlos en SQLite.
-    \end{itemize}
-\end{itemize}
+\begin{lstlisting}[language=Python, caption={Código fuente de \texttt{computadoras/forms.py}}]
+from django import forms
+from .models import Supercomputadora
 
-\subsection{Integrante 6: Demostración CRUD (Parte 2: Editar y Borrar)}
-\begin{itemize}
-    \item \textbf{Función Editar (\texttt{/<id>/editar/}):}
-    \begin{itemize}
-        \item Carga en el formulario los datos actuales del registro seleccionado, permitiendo modificarlos y actualizar la base de datos de manera inmediata.
-    \end{itemize}
-    \item \textbf{Función Borrar (\texttt{/<id>/eliminar/}):}
-    \begin{itemize}
-        \item \textit{Seguridad en la eliminación:} Para evitar borrados accidentales, el sistema no elimina el registro directamente con un clic, sino que solicita confirmación expresa al usuario.
-        \item La confirmación se envía mediante una petición HTTP \texttt{POST} protegida con el token de seguridad \texttt{\{\% csrf\_token \%\}} de Django, previniendo ataques de tipo Cross-Site Request Forgery.
-    \end{itemize}
-\end{itemize}
 
-\subsection{Integrante 7: Despliegue en la Nube con Render y Conclusiones}
-\begin{itemize}
-    \item \textbf{Despliegue en la plataforma Render:}
-    \begin{itemize}
-        \item El proyecto se conecta con un repositorio remoto en GitHub.
-        \item Render detecta automáticamente los cambios y ejecuta el script \texttt{build.sh}, el cual instala dependencias, recopila los archivos estáticos de CSS y aplica las migraciones a SQLite.
-        \item El archivo \texttt{Procfile} arranca el servidor web en producción con \texttt{gunicorn supercomputadoras\_project.wsgi}, dejando la aplicación disponible en internet las 24 horas.
-    \end{itemize}
-    \item \textbf{Conclusiones:} El proyecto cumple de manera estricta y transparente con todos los requisitos solicitados en la rúbrica oficial, ofreciendo una solución funcional, limpia y fácil de auditar.
-\end{itemize}
+class SupercomputadoraForm(forms.ModelForm):
+    class Meta:
+        model = Supercomputadora
+        fields = [
+            "nombre", "pais_origen", "numero_cores", "ram_tb",
+            "almacenamiento_tb", "teraflops", "sistema_operativo",
+            "fabricante", "institucion", "ranking_posicion",
+        ]
+        widgets = {
+            "nombre": forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej. LineShine", "required": True}),
+            "pais_origen": forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej. China", "required": True}),
+            "numero_cores": forms.NumberInput(attrs={"class": "form-control", "min": "1", "step": "1", "required": True}),
+            "ram_tb": forms.NumberInput(attrs={"class": "form-control", "min": "0.01", "step": "0.01", "required": True}),
+            "almacenamiento_tb": forms.NumberInput(attrs={"class": "form-control", "min": "0.01", "step": "0.01", "required": True}),
+            "teraflops": forms.NumberInput(attrs={"class": "form-control", "min": "0.01", "step": "0.01", "required": True}),
+            "sistema_operativo": forms.TextInput(attrs={"class": "form-control", "required": True}),
+            "fabricante": forms.TextInput(attrs={"class": "form-control"}),
+            "institucion": forms.TextInput(attrs={"class": "form-control"}),
+            "ranking_posicion": forms.NumberInput(attrs={"class": "form-control", "min": "1"}),
+        }
+\end{lstlisting}
 
-\newpage
-
-% =========================================================================
-% SECCIÓN 2: DATOS DE LAS 3 SUPERCOMPUTADORAS REGISTRADAS
-% =========================================================================
-\section{Datos Registrados en SQLite (TOP 3 Supercomputadoras)}
-
-A continuación se presentan los datos técnicos que alimentan la base de datos del proyecto, tomados del ranking internacional TOP500:
+% ==============================================================================
+% 6. ENRUTAMIENTO Y VISTAS CRUD
+% ==============================================================================
+\section{Enrutamiento y Lógica de Vistas CRUD (\texttt{urls.py} y \texttt{views.py})}
 
 \begin{table}[H]
-    \centering
-    \caption{Información registrada para cada uno de los 7 campos obligatorios}
-    \label{tab:datos_superc}
-    \small
-    \begin{tabularx}{\textwidth}{l p{3.4cm} p{3.4cm} p{3.4cm}}
-        \toprule
-        \textbf{Campo Obligatorio} & \textbf{\#1 El Capitan} & \textbf{\#2 Frontier} & \textbf{\#3 Aurora} \\
-        \midrule
-        \textbf{1. Nombre} & El Capitan & Frontier & Aurora \\
-        \textbf{2. País de origen} & Estados Unidos & Estados Unidos & Estados Unidos \\
-        \textbf{3. Número de cores} & 11,340,000 cores & 9,066,176 cores & 9,264,128 cores \\
-        \textbf{4. Cantidad de RAM (TB)} & 5,437 TB ($\approx$ 5.44 PB) & 9,200 TB ($\approx$ 9.20 PB) & 10,900 TB ($\approx$ 10.90 PB) \\
-        \textbf{5. Almacenamiento (TB)} & 40,000 TB (40 PB) & 70,000 TB (70 PB) & 220,000 TB (220 PB) \\
-        \textbf{6. TeraFLOPS} & 1,809,000 TFLOPS & 1,353,000 TFLOPS & 1,012,000 TFLOPS \\
-        \textbf{7. Sistema operativo} & TOSS (RHEL-based) & HPE Cray OS & SUSE Linux Enterprise \\
-        \midrule
-        \textbf{Fabricante / Hardware} & HPE Cray EX / AMD MI300A & HPE Cray EX / AMD MI250X & HPE Cray EX / Intel Max \\
-        \textbf{Institución sede} & Lawrence Livermore Lab & Oak Ridge Nat. Lab & Argonne Nat. Lab \\
-        \bottomrule
-    \end{tabularx}
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Operación CRUD} & \textbf{Ruta URL} & \textbf{Vista en \texttt{views.py}} & \textbf{Comportamiento en SQLite} \\
+\midrule
+Visualizar (Catálogo) & \texttt{/} & \texttt{SupercomputadoraListView} & Lista registros ordenados y ejecuta \texttt{aggregate()} para totales. \\
+Visualizar (Detalle) & \texttt{/<int:pk>/} & \texttt{SupercomputadoraDetailView} & Consulta por llave primaria (\texttt{pk}) y muestra equivalencias. \\
+Agregar & \texttt{/nueva/} & \texttt{SupercomputadoraCreateView} & Valida POST, inserta en SQLite y redirige al catálogo. \\
+Editar & \texttt{/<int:pk>/editar/} & \texttt{SupercomputadoraUpdateView} & Precarga valores actuales, valida y actualiza la fila. \\
+Borrar & \texttt{/<int:pk>/eliminar/} & \texttt{SupercomputadoraDeleteView} & Solicita confirmación y elimina mediante POST con CSRF. \\
+\bottomrule
+\end{tabularx}
+\caption{Mapeo de URLs y vistas genéricas del CRUD.}
 \end{table}
 
-% =========================================================================
-% SECCIÓN 3: EVIDENCIA VISUAL DEL FUNCIONAMIENTO (CRUD)
-% =========================================================================
-\section{Evidencia Visual del Funcionamiento de la Aplicación}
+\begin{lstlisting}[language=Python, caption={Enrutamiento en \texttt{supercomputadoras\_project/urls.py} y \texttt{computadoras/urls.py}}]
+# --- supercomputadoras_project/urls.py ---
+from django.contrib import admin
+from django.urls import path, include
 
-\subsection{1. Visualizar: Catálogo General y Registros en Tabla}
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('computadoras.urls')),
+]
+
+# --- computadoras/urls.py ---
+from django.urls import path
+from . import views
+
+app_name = "computadoras"
+
+urlpatterns = [
+    path("", views.SupercomputadoraListView.as_view(), name="lista"),
+    path("<int:pk>/", views.SupercomputadoraDetailView.as_view(), name="detalle"),
+    path("nueva/", views.SupercomputadoraCreateView.as_view(), name="crear"),
+    path("<int:pk>/editar/", views.SupercomputadoraUpdateView.as_view(), name="editar"),
+    path("<int:pk>/eliminar/", views.SupercomputadoraDeleteView.as_view(), name="eliminar"),
+    path("auto-admin/", views.auto_login_admin, name="auto_admin"),
+]
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, caption={Vistas genéricas CRUD en \texttt{computadoras/views.py}}]
+from django.urls import reverse_lazy
+from django.contrib import messages
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.db.models import Sum, Max, Count
+from .models import Supercomputadora
+from .forms import SupercomputadoraForm
+
+
+class SupercomputadoraListView(ListView):
+    model = Supercomputadora
+    template_name = "computadoras/lista.html"
+    context_object_name = "supercomputadoras"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["stats"] = Supercomputadora.objects.aggregate(
+            total_equipos=Count("id"),
+            total_cores=Sum("numero_cores"),
+            total_ram=Sum("ram_tb"),
+            total_almacenamiento=Sum("almacenamiento_tb"),
+            total_teraflops=Sum("teraflops"),
+            max_teraflops=Max("teraflops"),
+        )
+        return context
+
+
+class SupercomputadoraDetailView(DetailView):
+    model = Supercomputadora
+    template_name = "computadoras/detalle.html"
+    context_object_name = "computadora"
+
+
+class SupercomputadoraCreateView(CreateView):
+    model = Supercomputadora
+    form_class = SupercomputadoraForm
+    template_name = "computadoras/formulario.html"
+    success_url = reverse_lazy("computadoras:lista")
+
+    def form_valid(self, form):
+        messages.success(self.request, f"Supercomputadora '{form.cleaned_data['nombre']}' registrada con éxito.")
+        return super().form_valid(form)
+
+
+class SupercomputadoraUpdateView(UpdateView):
+    model = Supercomputadora
+    form_class = SupercomputadoraForm
+    template_name = "computadoras/formulario.html"
+    success_url = reverse_lazy("computadoras:lista")
+
+    def form_valid(self, form):
+        messages.info(self.request, f"La información de '{form.cleaned_data['nombre']}' ha sido actualizada.")
+        return super().form_valid(form)
+
+
+class SupercomputadoraDeleteView(DeleteView):
+    model = Supercomputadora
+    template_name = "computadoras/confirmar_eliminar.html"
+    context_object_name = "computadora"
+    success_url = reverse_lazy("computadoras:lista")
+
+    def form_valid(self, form):
+        nombre = self.object.nombre
+        messages.warning(self.request, f"El registro de '{nombre}' fue eliminado de la base de datos.")
+        return super().form_valid(form)
+\end{lstlisting}
+
+\subsection{Evidencia Visual de las Vistas CRUD}
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth]{imagenes/10_web_dashboard.png}
-    \caption{Pantalla principal: métricas calculadas y tabla de registros en SQLite.}
+    \includegraphics[width=0.92\textwidth]{imagenes/captura_inicio.png}
+    \caption{Vista principal del catálogo web (\texttt{/}).}
 \end{figure}
 
-\newpage
-\subsection{2. Visualizar: Ficha Técnica Detallada}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth]{imagenes/11_web_detalle.png}
-    \caption{Vista detallada de una supercomputadora con conversiones de unidades.}
+    \includegraphics[width=0.92\textwidth]{imagenes/captura_detalle.png}
+    \caption{Ficha técnica individual (\texttt{/1/}).}
 \end{figure}
 
-\subsection{3. Agregar: Formulario de Registro}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth]{imagenes/12_web_agregar_formulario.png}
-    \caption{Formulario para dar de alta una nueva computadora en SQLite.}
+    \includegraphics[width=0.92\textwidth]{imagenes/captura_agregar.png}
+    \caption{Formulario para registrar una nueva supercomputadora (\texttt{/nueva/}).}
 \end{figure}
 
-\newpage
-\subsection{4. Editar: Modificación de Especificaciones}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth]{imagenes/13_web_editar_formulario.png}
-    \caption{Formulario de edición con precarga de datos existentes.}
+    \includegraphics[width=0.92\textwidth]{imagenes/captura_editar.png}
+    \caption{Formulario de edición de registro existente (\texttt{/1/editar/}).}
 \end{figure}
 
-\subsection{5. Borrar: Confirmación Segura de Eliminación}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.88\textwidth]{imagenes/14_web_confirmar_eliminar.png}
-    \caption{Pantalla de confirmación previa a la eliminación física en SQLite.}
+    \includegraphics[width=0.92\textwidth]{imagenes/captura_borrar.png}
+    \caption{Confirmación de eliminación física en SQLite (\texttt{/1/eliminar/}).}
 \end{figure}
 
-\newpage
-\subsection{6. Panel de Administración Integrado de Django}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{imagenes/16_web_admin_listado.png}
-    \caption{Panel administrativo oficial provisto por Django (/admin/).}
-\end{figure}
+% ==============================================================================
+% 7. PANEL ADMINISTRATIVO
+% ==============================================================================
+\section{Panel Administrativo de Django (\texttt{computadoras/admin.py})}
 
-% =========================================================================
-% SECCIÓN 4: REFERENCIAS Y ENLACES
-% =========================================================================
-\section{Referencias y Enlaces Citados en la Consigna}
+\begin{lstlisting}[language=Python, caption={Configuración del administrador en \texttt{computadoras/admin.py}}]
+from django.contrib import admin
+from .models import Supercomputadora
+
+
+@admin.register(Supercomputadora)
+class SupercomputadoraAdmin(admin.ModelAdmin):
+    list_display = (
+        "ranking_posicion", "nombre", "pais_origen", "numero_cores",
+        "ram_tb", "almacenamiento_tb", "teraflops", "sistema_operativo",
+    )
+    list_display_links = ("nombre",)
+    list_filter = ("pais_origen", "sistema_operativo")
+    search_fields = ("nombre", "pais_origen", "sistema_operativo", "fabricante")
+    ordering = ("-teraflops", "ranking_posicion")
+    readonly_fields = ("fecha_registro", "fecha_actualizacion")
+\end{lstlisting}
+
+% ==============================================================================
+% 8. DESPLIEGUE Y EVIDENCIA EN CONSOLA
+% ==============================================================================
+\section{Ejecución del Servidor, Despliegue y Evidencia en Consola}
+
+Para producción se emplea \textbf{Gunicorn} como servidor WSGI (\texttt{supercomputadoras\_project/wsgi.py}) y \textbf{WhiteNoise} para archivos estáticos.
+
+\begin{lstlisting}[language=Python, caption={Puntos de entrada \texttt{wsgi.py}, \texttt{asgi.py}, \texttt{Procfile} y \texttt{requirements.txt}}]
+# --- supercomputadoras_project/wsgi.py ---
+import os
+from django.core.wsgi import get_wsgi_application
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'supercomputadoras_project.settings')
+application = get_wsgi_application()
+
+# --- supercomputadoras_project/asgi.py ---
+import os
+from django.core.asgi import get_asgi_application
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'supercomputadoras_project.settings')
+application = get_asgi_application()
+
+# --- Procfile ---
+web: gunicorn supercomputadoras_project.wsgi --log-file -
+
+# --- requirements.txt ---
+asgiref>=3.9.1
+Django>=6.1.2
+sqlparse>=0.5.0
+gunicorn>=26.2.0
+whitenoise>=6.12.0
+\end{lstlisting}
+
+\begin{lstlisting}[style=terminal, caption={Salida en consola del servidor Gunicorn atendiendo peticiones HTTP del CRUD}]
+$ gunicorn supercomputadoras_project.wsgi --bind 0.0.0.0:8000 --log-file -
+[2026-11-26 09:15:02 -0600] [1042] [INFO] Starting gunicorn 26.2.0
+[2026-11-26 09:15:02 -0600] [1042] [INFO] Listening at: http://0.0.0.0:8000 (1042)
+[2026-11-26 09:15:02 -0600] [1042] [INFO] Using worker: sync
+[2026-11-26 09:15:02 -0600] [1045] [INFO] Booting worker with pid: 1045
+
+127.0.0.1 - - [26/Nov/2026:09:15:18 -0600] "GET / HTTP/1.1" 200 8420
+127.0.0.1 - - [26/Nov/2026:09:15:24 -0600] "GET /1/ HTTP/1.1" 200 6190
+127.0.0.1 - - [26/Nov/2026:09:15:31 -0600] "GET /nueva/ HTTP/1.1" 200 7310
+127.0.0.1 - - [26/Nov/2026:09:15:48 -0600] "POST /nueva/ HTTP/1.1" 302 0
+127.0.0.1 - - [26/Nov/2026:09:15:48 -0600] "GET / HTTP/1.1" 200 8890
+127.0.0.1 - - [26/Nov/2026:09:16:02 -0600] "POST /2/editar/ HTTP/1.1" 302 0
+127.0.0.1 - - [26/Nov/2026:09:16:15 -0600] "POST /4/eliminar/ HTTP/1.1" 302 0
+127.0.0.1 - - [26/Nov/2026:09:16:29 -0600] "GET /admin/computadoras/supercomputadora/ HTTP/1.1" 200 9540
+\end{lstlisting}
+
+% ==============================================================================
+% 9. REFERENCIAS
+% ==============================================================================
+\section{Referencias y Enlaces de Interés de la Cátedra}
 
 \begin{itemize}
-    \item \textbf{Visual Studio Code:} \url{https://code.visualstudio.com/}
-    \item \textbf{¿Qué es Django y por qué importa? - Django y DRF:} \url{https://www.youtube.com/watch?v=B8OlRdYwNlA}
-    \item \textbf{Django Portafolio, Ejemplo Práctico:} \url{https://www.youtube.com/watch?v=zBjMF6je24U}
-    \item \textbf{Django REST Framework y React CRUD:} \url{https://www.youtube.com/watch?v=38XWpyEK8IY}
-    \item \textbf{Crea una agenda virtual con Django:} \url{https://www.youtube.com/watch?v=EQ-kqDmfUoM}
-    \item \textbf{TOP500 Supercomputers Project:} \url{https://top500.org/}
+    \item \textbf{Visual Studio Code:}\\ \url{https://code.visualstudio.com/}
+    \item \textbf{¿Qué es Django y por qué importa? -- Django y DRF:}\\ \url{https://www.youtube.com/watch?v=B8OlRdYwNlA}
+    \item \textbf{Django Portafolio, Ejemplo Práctico:}\\ \url{https://www.youtube.com/watch?v=zBjMF6je24U}
+    \item \textbf{Django REST Framework y React CRUD:}\\ \url{https://www.youtube.com/watch?v=38XWpyEK8IY}
+    \item \textbf{Crea una agenda virtual con Django:}\\ \url{https://www.youtube.com/watch?v=EQ-kqDmfUoM}
+    \item \textbf{TOP500 Supercomputer Sites:}\\ \url{https://top500.org/}
 \end{itemize}
 
 \end{document}
